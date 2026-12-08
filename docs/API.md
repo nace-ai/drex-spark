@@ -19,8 +19,9 @@ A choice's `probabilities` are sorted by label, a score's by index, as in drex-d
 ## Arguments
 
 - **`input`** (PySpark and Spark SQL): `STRING` is sent as text; `STRUCT`, `MAP` or `VARIANT` as JSON state; `BINARY` or
-  `ARRAY<BINARY>` as images, which need an image model (`model='drex-max'`): with any other model the query fails. In
-  Unity Catalog `input` is `STRING`: use `drex_decide` for JSON state and `drex_decide_image` for images.
+  `ARRAY<BINARY>` as images, which need an image model (`model='drex-max'`, a retired id that Drex answers with
+  `drex-max-v1.2`): with any other model the query fails. In Unity Catalog `input` is `STRING`: use `drex_decide` for
+  JSON state and `drex_decide_image` for images.
 - **`instructions`**: a string; NULL or `''` means none. A `noul` needs instructions or a described `true` or `false`.
 - **`criteria`, `labels`, `levels`**: a list of labels (`["billing", "tech"]`), a list of `{"label", "description"}`, or
   an object of label to description (a description may be null), as a Python value or JSON text. Spark SQL also takes
