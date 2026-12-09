@@ -141,7 +141,7 @@ them once, as the principal they should run as:
 ```sql
 SELECT id,
        main.drex.drex_noul(body, 'Is the customer asking for a refund?') AS refund,
-       main.drex.drex_choice(body, 'Which team?', '["billing", "technical"]', model => 'drex-max') AS team
+       main.drex.drex_choice(body, 'Which team?', '["billing", "technical"]', model => 'drex-latest') AS team
 FROM VALUES (1, 'I was charged twice. Please refund one.') AS tickets(id, body);
 ```
 
@@ -151,8 +151,9 @@ in standard access mode; functions with a `SECRETS` clause can't be called direc
 
 ## Configuration and behavior
 
-Text and JSON calls default to `drex-v2.0`; images default to `drex-max`. PySpark helpers accept `model=`;
-registered SQL functions require all arguments and use NULL for the default model. Read the
+Text and JSON calls default to `drex-v2.0`; images default to `drex-max`. Both are retired ids that Drex answers with
+`drex-max-v1.2`; name `drex-latest` for text. PySpark helpers accept `model=`; registered SQL functions require all
+arguments and use NULL for the default model. Read the
 [API reference](docs/API.md) for structured inputs, image bytes, validation and retry rules.
 A missing choice or score is a struct with NULL fields: check `team.choice IS NULL`.
 
