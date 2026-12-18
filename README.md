@@ -152,8 +152,9 @@ in standard access mode; functions with a `SECRETS` clause can't be called direc
 ## Configuration and behavior
 
 Text and JSON calls default to `drex-v2.0`; images default to `drex-max`. Both are retired ids that Drex answers with
-`drex-max-v1.2`; name `drex-latest` for text. PySpark helpers accept `model=`; registered SQL functions require all
-arguments and use NULL for the default model. Read the
+`drex-max-v1.2`, as is `drex-max-v1.1`. Name `drex-latest` (today `drex-max-v2`) for text and for images, or pin
+`drex-max-v2`. PySpark helpers accept `model=`; registered SQL functions require all arguments and use NULL for the
+default model. Read the
 [API reference](docs/API.md) for structured inputs, image bytes, validation and retry rules.
 A missing choice or score is a struct with NULL fields: check `team.choice IS NULL`.
 

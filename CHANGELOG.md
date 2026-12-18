@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.2
+
+- Images work with the models Drex serves today. `drex-max-v1.2` and `drex-max-v2` read images, so an image call with
+  `drex-latest` (today `drex-max-v2`), `drex-max-v2`, or the default `drex-max` (a retired id Drex answers with
+  `drex-max-v1.2`) is no longer refused with "does not read images". `drex-max` and `drex-max-v1.1` still read images
+  on a base URL that serves them as versions.
+- The "does not read images" error suggests `drex-latest` or `drex-max-v2`.
+- The README and API reference name `drex-latest` or `drex-max-v2` for images.
+- Default models are unchanged.
+
+## 0.1.1
+
+- First release on PyPI.

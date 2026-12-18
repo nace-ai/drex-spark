@@ -142,6 +142,25 @@ def test_drex_max_with_one_image_then_two_then_reversed(mock, ns):
     assert [record["image_colours"] for record in sent] == [["red"], ["red", "blue"], ["blue", "red"], ["blue", "red"]]
 
 
+@pytest.mark.parametrize(
+    ("model", "served"),
+    [
+        (None, "drex-max-v1.2"),
+        ("drex-latest", "drex-max-v2"),
+        ("drex-max-v2", "drex-max-v2"),
+        ("drex-max-v1.1", "drex-max-v1.2"),
+    ],
+)
+def test_images_are_accepted_by_the_registry_drex_serves_since_december_2026(mock, ns, model, served):
+    # drex-max-v1.2 and drex-max-v2 are its only versions: drex-latest and the retired drex-max (drex_decide_image's
+    # default) and drex-max-v1.1 reach them only through alias_for
+    target = mock.target(ns, "registry-2026-12")
+    which = {"colour": {**COLOURS, "instructions": "Which colour is Image 1?"}}
+    result = decide(target, ["{}"], which, model=model, images=[RED])
+    assert json.loads(result[0])["answers"]["colour"]["choice"] == "red"
+    assert [record["served_model"] for record in mock.log(ns)] == [served]
+
+
 def test_a_typed_helper_with_images_needs_an_image_model(mock, ns):
     target = mock.target(ns)
     with pytest.raises(DrexError, match="drex_choice: drex-v2.0 does not read images; use an image model"):

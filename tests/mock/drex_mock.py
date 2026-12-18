@@ -93,6 +93,56 @@ IMAGE_MODELS = ("drex-max", "drex-max-v1.1")
 # Models whose server refuses more than the global limits (validateQuestionLimits)
 QUESTION_LIMITS = {"drex-max": (1024, 255), "drex-max-v1.1": (1024, 255)}
 
+# The registry Drex serves since December 2026 (production's GET /v1/models on 2026-12-18), for the `registry-2026-12`
+# scenario: two Drex Max versions, drex-latest on drex-max-v2, and every older id retired to drex-max-v1.2
+CURRENT_SERVED = {
+    "drex-max-v1.2": {
+        "label": "Drex Max v1.2",
+        "release_date": "2026-11-25",
+        "description": "Drex Max v1.2 multimodal decision model, an in-place update of v1.1. Typed questions in, "
+        "calibrated probabilities out; up to 262,144 input tokens across the whole request.",
+    },
+    "drex-max-v2": {
+        "label": "Drex Max v2",
+        "release_date": "2026-12-11",
+        "description": "Drex Max v2 multimodal decision model. Typed questions in, calibrated probabilities out; up to "
+        "262,144 input tokens across the whole request.",
+    },
+}
+CURRENT_RETIRED = {
+    name: {"served_by": "drex-max-v1.2", "on": on, "release_date": released}
+    for name, on, released in (
+        ("drex-v1.0", "2026-10-21", "2026-09-24"),
+        ("drex-v1.1", "2026-09-28", "2026-09-25"),
+        ("drex-v1.5", "2026-11-08", "2026-09-28"),
+        ("drex-v2.0", "2026-11-24", "2026-10-06"),
+        ("drex-max", "2026-11-08", "2026-10-13"),
+        ("drex-max-v1.1", "2026-11-25", "2026-10-28"),
+        ("drex-max-finance", "2026-12-05", "2026-11-01"),
+    )
+}
+
+
+class Registry:
+    """The models a scenario's Drex serves: pinned versions, aliases, retired ids and which versions read images."""
+
+    def __init__(self, served, aliases, retired, image_models, question_limits):
+        self.served = served
+        self.aliases = aliases
+        self.retired = retired
+        self.image_models = image_models
+        self.question_limits = question_limits
+
+
+REGISTRY = Registry(SERVED, ALIASES, RETIRED, IMAGE_MODELS, QUESTION_LIMITS)
+CURRENT_REGISTRY = Registry(
+    CURRENT_SERVED, {"drex-latest": "drex-max-v2"}, CURRENT_RETIRED, ("drex-max-v1.2", "drex-max-v2"), {}
+)
+
+
+def registry_for(scenario):
+    return CURRENT_REGISTRY if scenario == "registry-2026-12" else REGISTRY
+
 # The documented examples in openapi.json: a question with this type, instructions and criteria gets this answer,
 # whatever its id
 DOCUMENTED = [
@@ -182,6 +232,8 @@ SCENARIOS = {
     "529-once": "529 overloaded with retry-after-ms 2000 on the first attempt of each body, then answer",
     "529-always": "529 overloaded with retry-after-ms 2000 on every attempt",
     "too-long": "answer, but refuse a request over TOO_LONG_TOKENS with Drex's 422 Request too long",
+    "registry-2026-12": "answer as ok, with the registry Drex serves since December 2026 (CURRENT_REGISTRY): "
+    "drex-max-v1.2 and drex-max-v2, drex-latest on drex-max-v2, and every older id retired to drex-max-v1.2",
     "slow-<ms>": "answer as ok, each /v1/systemone request after holding it <ms> milliseconds (1 to 60000)",
     "limit-<n>": "an account limited to <n> requests in flight (1 to 99): a /v1/systemone request that finds more of"
     " the namespace's requests in flight is refused with 429 rate_limit_error and retry-after-ms LIMIT_RETRY_AFTER_MS,"
@@ -320,23 +372,23 @@ def _parse_question(qid, raw, issues):
             issues.append(_issue(f"{path}.criteria.{i}", "must be a string"))
 
 
-def resolve_model(name):
+def resolve_model(name, registry=REGISTRY):
     """(served model id, None) or (None, issue message)."""
     if name is None:
-        return ALIASES["drex-latest"], None
+        return registry.aliases["drex-latest"], None
     if not isinstance(name, str):
         return None, "must be a string"
-    if name in SERVED:
+    if name in registry.served:
         return name, None
-    if name in ALIASES:
-        return ALIASES[name], None
-    if name in RETIRED:
-        return RETIRED[name]["served_by"], None
+    if name in registry.aliases:
+        return registry.aliases[name], None
+    if name in registry.retired:
+        return registry.retired[name]["served_by"], None
     if MODEL_PATTERN.match(name):
         # Drex serves any other drex-* or nacedm-* name as drex-latest (lib/models.ts); the extension must not rely
         # on this, which is why it checks /v1/models at bind time
-        return ALIASES["drex-latest"], None
-    names = ", ".join(f'"{m}"' for m in SERVED)
+        return registry.aliases["drex-latest"], None
+    names = ", ".join(f'"{m}"' for m in registry.served)
     return None, f'unknown model "{name}"; use {names} or "drex-latest"'
 
 
@@ -395,7 +447,7 @@ def _state_images(state):
     ]
 
 
-def validate(body_bytes, body):
+def validate(body_bytes, body, registry=REGISTRY):
     """(served model, issues)."""
     issues = []
     if len(body_bytes) > MAX_BODY_BYTES:
@@ -418,7 +470,7 @@ def validate(body_bytes, body):
                 issues.append(_issue("questions", "question ids must not be empty"))
                 continue
             _parse_question(qid, raw, issues)
-    model, model_issue = resolve_model(body.get("model"))
+    model, model_issue = resolve_model(body.get("model"), registry)
     if model_issue:
         issues.append(_issue("model", model_issue))
         return None, issues
@@ -429,8 +481,8 @@ def validate(body_bytes, body):
         else:
             if len(images) > MAX_IMAGES:
                 issues.append(_issue("images", f"at most {MAX_IMAGES} images allowed"))
-            if images and model not in IMAGE_MODELS:
-                issues.append(_issue("images", f"images require {' or '.join(IMAGE_MODELS)}"))
+            if images and model not in registry.image_models:
+                issues.append(_issue("images", f"images require {' or '.join(registry.image_models)}"))
             for i, image in enumerate(images):
                 data = decode_image(image)
                 if data is None:
@@ -443,10 +495,10 @@ def validate(body_bytes, body):
                     )
                 elif len(data) > MAX_IMAGE_BYTES:
                     issues.append(_issue(f"images.{i}", "image exceeds 16 MiB"))
-    limits = QUESTION_LIMITS.get(model)
+    limits = registry.question_limits.get(model)
     if limits and isinstance(questions, dict):
         max_questions, max_options = limits
-        label = SERVED[model]["label"]
+        label = registry.served[model]["label"]
         if len(questions) > max_questions:
             issues.append(_issue("questions", f"{label} allows at most {max_questions} questions."))
         for qid, q in questions.items():
@@ -825,29 +877,31 @@ class Handler(OpenRouterTunnel, BaseHTTPRequestHandler):
             return self._error(INVALID_KEY, request_id)
         if open_router:
             return 200, self._open_router_models(query)
+        registry = registry_for(scenario)
+        served = registry.served
         models = [
             {"name": name, "description": m["description"], "release_date": m["release_date"], "alias_for": None}
-            for name, m in SERVED.items()
+            for name, m in served.items()
         ]
-        for alias, target in ALIASES.items():
+        for alias, target in registry.aliases.items():
             models.append(
                 {
                     "name": alias,
-                    "description": f"Points to {target} ({SERVED[target]['label']}). Moves to a newer version only on "
+                    "description": f"Points to {target} ({served[target]['label']}). Moves to a newer version only on "
                     "an announced date.",
-                    "release_date": SERVED[target]["release_date"],
+                    "release_date": served[target]["release_date"],
                     "alias_for": target,
                 }
             )
-        for name, retired in RETIRED.items():
-            served = retired["served_by"]
+        for name, retired in registry.retired.items():
+            target = retired["served_by"]
             models.append(
                 {
                     "name": name,
-                    "description": f"Retired on {retired['on']}. Requests that name it are served by {served} "
-                    f"({SERVED[served]['label']}) at its price.",
+                    "description": f"Retired on {retired['on']}. Requests that name it are served by {target} "
+                    f"({served[target]['label']}) at its price.",
                     "release_date": retired["release_date"],
-                    "alias_for": served,
+                    "alias_for": target,
                 }
             )
         return 200, {"models": models, "request_id": request_id}
@@ -907,7 +961,7 @@ class Handler(OpenRouterTunnel, BaseHTTPRequestHandler):
             if refusal:
                 return 400, {"error": {"message": refusal, "code": 400}}, None
 
-        model, issues = validate(body_bytes, body)
+        model, issues = validate(body_bytes, body, registry_for(scenario))
         if issues:
             first = issues[0]
             message = f"{first['path']}: {first['message']}" if first["path"] else first["message"]

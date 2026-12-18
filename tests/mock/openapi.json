@@ -1,6 +1,6 @@
 {
   "info": {
-    "description": "A subset of openapi.json at nace-ai/drex c0f68741, written by openapi_subset.py"
+    "description": "A subset of openapi.json at nace-ai/drex c0f68741, written by openapi_subset.py; SystemOneResponse.model also lists drex-max-v1.2 and drex-max-v2, the versions Drex serves since December 2026, for the mock's registry-2026-12 scenario"
   },
   "components": {
     "schemas": {
@@ -578,7 +578,9 @@
               "drex-v1.5",
               "drex-v2.0",
               "drex-max",
-              "drex-max-v1.1"
+              "drex-max-v1.1",
+              "drex-max-v1.2",
+              "drex-max-v2"
             ],
             "description": "The pinned version that served the request, never an alias or a retired id. It is the version `model` named, the successor of a retired id (`drex-max` for `drex-v1.0`, `drex-v1.5` for `drex-v1.1`), or the version `drex-latest` points to (currently `drex-v2.0`) when `model` is `drex-latest` or `nacedm-latest`, or is omitted. The request is billed at this version's price."
           },

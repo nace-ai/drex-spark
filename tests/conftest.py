@@ -1,7 +1,9 @@
 """Fixtures: the Drex mock and a local SparkSession.
 
-tests/mock is copied unchanged from nace-ai/drex-duckdb at 8b48eac (test/mock), except openapi.json, regenerated with
-its openapi_subset.py from nace-ai/drex at c0f68741 (the schemas are unchanged).
+tests/mock is copied from nace-ai/drex-duckdb at 8b48eac (test/mock), except openapi.json, regenerated with its
+openapi_subset.py from nace-ai/drex at c0f68741 (the schemas are unchanged). Since then the mock has a
+`registry-2026-12` scenario that serves the registry Drex serves since December 2026, and openapi.json's
+SystemOneResponse.model lists that registry's versions too.
 """
 
 from __future__ import annotations
