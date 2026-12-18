@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+No change to the package's code; the version moves so PyPI shows the current README.
+
+- The README has a "Use it for" section that links the task guides: classifying text with probabilities (support
+  tickets, moderation) and LLM-as-a-judge.
+- PyPI keywords add `text-classification` and `llm-as-a-judge`.
+
 ## 0.1.2
 
 - Images work with the models Drex serves today. `drex-max-v1.2` and `drex-max-v2` read images, so an image call with
