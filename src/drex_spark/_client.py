@@ -53,8 +53,10 @@ CAPACITY_STATUSES = frozenset({429, 529})
 OPENROUTER_REFERER = "https://nace.ai"
 OPENROUTER_BILLING_URL = "https://openrouter.ai/settings/credits"
 #: The versions that read images. Drex's GET /v1/models has no image field, so the list is kept here; a listed model
-#: reads images when it is one of these or its alias_for names one. OpenRouter lists each model's modalities
-IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1"})
+#: reads images when it is one of these or its alias_for names one. drex-max-v1.2 and drex-max-v2 are what Drex serves
+#: today (drex-latest points to drex-max-v2, and drex-max and drex-max-v1.1 are retired ids drex-max-v1.2 answers); the
+#: older names stay for a base URL that still serves them. OpenRouter lists each model's modalities
+IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1", "drex-max-v1.2", "drex-max-v2"})
 
 
 @dataclass(frozen=True)
@@ -512,7 +514,7 @@ def check_model(target: Target, function: str, model: str, *, images: bool) -> N
     async def check() -> None:
         listed = await (await worker.session(target)).find_model(function, model)
         if images and not listed.reads_images:
-            raise fail(function, f"{model} does not read images; use an image model such as drex-max")
+            raise fail(function, f"{model} does not read images; use an image model such as drex-latest or drex-max-v2")
 
     worker = _current()
     worker.run(check())
