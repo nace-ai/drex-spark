@@ -31,6 +31,12 @@ Databricks SQL warehouses. CI tests Python 3.10 with Spark 3.5, and Python 3.12 
 | `drex_decide` | JSON string of the full response | Ask several questions per row |
 | `drex_decide_image` | JSON string about image bytes | Classify photos or receipts |
 
+## Use it for
+
+- [Label support tickets, emails or survey answers into categories, with a probability per label so only the unsure ones go to a human](https://console.nace.ai/docs/tasks/classify-text-with-probabilities)
+- [Moderate user comments for spam, harassment or self-promotion, with a confidence for each label](https://console.nace.ai/docs/tasks/classify-text-with-probabilities)
+- [Run LLM-as-a-judge over chatbot replies or eval outputs and get the probability that each is correct, instead of a 1-10 score](https://console.nace.ai/docs/tasks/llm-as-a-judge)
+
 ## Apache Spark integration
 
 <a href="https://spark.apache.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/spark-logo-dark.svg"><img src="docs/assets/spark-logo-light.png" alt="Apache Spark project logo" height="40"></picture></a>
