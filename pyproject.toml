@@ -1,12 +1,12 @@
 [project]
 name = "drex-spark"
 dynamic = ["version", "readme"]
-description = "Drex for Apache Spark: typed questions about your rows, from PySpark and SQL"
+description = "Classify text rows in PySpark and Databricks SQL: labels, yes/no flags and scores with calibrated probabilities, as Spark columns"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Nace AI", email = "engineering@nace.ai" }]
 requires-python = ">=3.10"
-keywords = ["drex", "nace", "spark", "pyspark", "databricks", "classification", "text-classification", "llm-as-a-judge"]
+keywords = ["pyspark", "spark", "databricks", "databricks-sql", "text-classification", "llm-as-a-judge", "content-moderation", "batch-inference", "pandas-udf", "calibrated-probabilities", "drex", "nace"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
