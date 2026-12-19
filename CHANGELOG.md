@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4
+
+No change to the package's code; the version moves so PyPI shows the new description and keywords.
+
+- The PyPI description leads with the task: classify text rows in PySpark and Databricks SQL, with calibrated
+  probabilities as Spark columns.
+- PyPI keywords add `databricks-sql`, `content-moderation`, `batch-inference`, `pandas-udf` and
+  `calibrated-probabilities`.
+
 ## 0.1.3
 
 No change to the package's code; the version moves so PyPI shows the current README.
